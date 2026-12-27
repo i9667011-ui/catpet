@@ -247,9 +247,9 @@ Item {
                 }
                 InkButton {
                     width: (col.width - 16) / 5
-                    text: root.running ? "Run" : "Still"
+                    text: root.running ? "Stay" : "Roam"
                     tone: "chip"
-                    selected: root.running
+                    selected: !root.running
                     fontSize: 9
                     padH: 3
                     onClicked: root.runToggled()
