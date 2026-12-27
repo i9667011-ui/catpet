@@ -13,18 +13,21 @@ Item {
 
     property bool menuOpen: false
     property bool editorOpen: false
+    property bool autoRun: true
     property real catScale: 0.34
     property real menuX: 340
     property real menuY: 160
     property string editorModeId: ""
     property int maskCalls: 0
 
+    readonly property bool isRunningNow: autoRun && !menuOpen && !editorOpen && !bridge.dragging && !pillVisible
+
     // ---------------------------------------------------------------- the cat
     CatRig {
         id: cat
         objectName: "cat"
         x: 228
-        y: 440
+        y: 416
         width: 600
         height: 520
         transform: Scale {
@@ -35,9 +38,33 @@ Item {
         animationState: engine.activeAnimation
         accentColor: engine.accentColor
         mouthOpen: engine.mouthOpen
+        runSpeed: root.isRunningNow ? 1.0 : 0.0
         gazeX: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerX - (cat.x + 270 * root.catScale)) / (300 * root.catScale))) : 0
         gazeY: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerY - (cat.y + 210 * root.catScale)) / (230 * root.catScale))) : 0
         gazeStrength: bridge.pointerValid ? ((root.menuOpen || root.editorOpen) ? 0.25 : 1.0) : 0.0
+
+        onXChanged: root.recomputeMask()
+    }
+
+    Timer {
+        id: patrolTimer
+        interval: 16
+        repeat: true
+        running: root.isRunningNow && engine.visible
+        onTriggered: {
+            var minX = 28;
+            var maxX = root.width - 600 * root.catScale - 28;
+            var step = 2.4 * cat.facing;
+            var nx = cat.x + step;
+            if (nx >= maxX) {
+                nx = maxX;
+                cat.facing = -1;
+            } else if (nx <= minX) {
+                nx = minX;
+                cat.facing = 1;
+            }
+            cat.x = nx;
+        }
     }
 
     // ---------------------------------------------------------------- global pointer handling
@@ -134,8 +161,8 @@ Item {
     // ---------------------------------------------------------------- hover pill
     HoverPill {
         id: pill
-        x: cat.x + 390 * root.catScale
-        y: cat.y + 180 * root.catScale
+        x: Math.max(8, Math.min(root.width - width - 8, cat.x + 270 * root.catScale - width / 2))
+        y: Math.min(root.height - height - 6, cat.y + 520 * root.catScale + 6)
         visible: root.pillVisible
         accent: engine.accentColor
 
@@ -174,6 +201,7 @@ Item {
         alwaysOnTop: engine.alwaysOnTop
         hoverPill: engine.hoverPill
         standing: cat.standing
+        running: root.autoRun
         accent: engine.accentColor
 
         onVisibleChanged: root.recomputeMask()
@@ -199,6 +227,7 @@ Item {
         }
         onMuteToggled: engine.setMuted(!engine.muted)
         onStandToggled: cat.standing = !cat.standing
+        onRunToggled: root.autoRun = !root.autoRun
         onCheckInSet: function (minutes) { engine.setCheckInMinutes(minutes); }
         onPinToggled: engine.setAlwaysOnTop(!engine.alwaysOnTop)
         onHoverToggled: engine.setHoverPill(!engine.hoverPill)
@@ -235,9 +264,10 @@ Item {
             var s = hs[i];
             if (s.kind !== "ellipse")
                 continue;
-            var dx = lx - s.cx;
+            var cxLocal = (cat.facing < 0) ? (540.0 - s.cx) : s.cx;
+            var dx = lx - cxLocal;
             var dy = ly - s.cy;
-            var a = s.angle * Math.PI / 180;
+            var a = ((cat.facing < 0) ? -s.angle : s.angle) * Math.PI / 180;
             var c = Math.cos(a);
             var sn = Math.sin(a);
             var rx = s.rx;
@@ -298,13 +328,14 @@ Item {
             var sc = root.catScale;
             for (var i = 0; i < hs.length; ++i) {
                 var s = hs[i];
+                var cxLocal = (cat.facing < 0) ? (540.0 - s.cx) : s.cx;
                 shapes.push({
                     kind: "ellipse",
-                    cx: s.cx * sc + cat.x,
+                    cx: cxLocal * sc + cat.x,
                     cy: s.cy * sc + cat.y,
                     rx: s.rx * sc,
                     ry: s.ry * sc,
-                    angle: s.angle
+                    angle: (cat.facing < 0) ? -s.angle : s.angle
                 });
             }
         }

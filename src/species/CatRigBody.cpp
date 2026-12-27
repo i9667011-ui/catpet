@@ -55,6 +55,13 @@ void CatRig::paint(QPainter *pr)
     pr->setRenderHint(QPainter::Antialiasing, true);
     pr->setRenderHint(QPainter::SmoothPixmapTransform, true);
 
+    if (m_facing < 0) {
+        pr->save();
+        pr->translate(kCx, 0.0);
+        pr->scale(-1.0, 1.0);
+        pr->translate(-kCx, 0.0);
+    }
+
     // back-to-front layering: tail -> torso/legs -> head -> FX
     drawTailBack(pr);
 
@@ -69,6 +76,9 @@ void CatRig::paint(QPainter *pr)
 
     drawHead(pr);
     drawEffects(pr);
+
+    if (m_facing < 0)
+        pr->restore();
 }
 
 void CatRig::drawTorso(QPainter *pr)
@@ -292,30 +302,34 @@ void CatRig::drawLegsAndPaws(QPainter *pr)
     const double pawTap = p(P_PawTap);
     const double purr = p(P_Purr);
     const double stretch = m_stretchEnv;
+    const double run = m_runSpeed;
+    const double strideL = (run > 0.01) ? std::sin(m_runPhase) * 26.0 * run : 0.0;
+    const double strideR = -strideL;
 
-    // back paws peeking out at the haunches (or planted as hind feet when standing on 2 legs)
+    // back paws peeking out at the haunches (or planted as two hind legs when standing on 2 legs)
     auto drawBackPaw = [&](bool right) {
+        const double stride = right ? strideL : strideR;
         pr->save();
         if (right) {
             pr->translate(540.0, 0.0);
             pr->scale(-1.0, 1.0);
         }
-        pr->translate(stand * 36.0, -loaf * 2.0 + stand * 26.0);
+        pr->translate(stand * 46.0 + stride * 0.45, -loaf * 2.0 + stand * 52.0 - qMax(0.0, stride) * 0.35);
         if (stand > 0.01) {
-            // draw hind leg pillar connecting torso down to planted hind foot
+            // draw clear hind legs supporting the standing cat
             QPainterPath hindLeg;
-            hindLeg.moveTo(156, 444);
-            hindLeg.cubicTo(154, 466, 156, 480, 160, 492);
-            hindLeg.lineTo(196, 492);
-            hindLeg.cubicTo(195, 476, 194, 460, 192, 444);
+            hindLeg.moveTo(156, 424);
+            hindLeg.cubicTo(154, 456, 156, 476, 160, 492);
+            hindLeg.lineTo(198, 492);
+            hindLeg.cubicTo(197, 472, 195, 450, 193, 424);
             hindLeg.closeSubpath();
             pr->setPen(Qt::NoPen);
             pr->setBrush(kSand);
             pr->drawPath(hindLeg);
             pr->setBrush(Qt::NoBrush);
-            pr->setPen(inkPen(4.4));
-            pr->drawLine(QPointF(156, 450), QPointF(160, 490));
-            pr->drawLine(QPointF(192, 452), QPointF(196, 490));
+            pr->setPen(inkPen(4.6));
+            pr->drawLine(QPointF(156, 428), QPointF(160, 490));
+            pr->drawLine(QPointF(193, 430), QPointF(198, 490));
         }
         QPainterPath bp;
         bp.moveTo(158, 492);
@@ -340,28 +354,35 @@ void CatRig::drawLegsAndPaws(QPainter *pr)
     drawBackPaw(false);
     drawBackPaw(true);
 
-    // paw lift for tapping / kneading
+    // paw lift for tapping / kneading / running
     const double knead = purr * 2.2;
     const double liftL = qMax(0.0, std::sin(m_pawPhase)) * 11.0 * pawTap +
-                         qMax(0.0, std::sin(m_pawPhase * 0.5 + 0.4)) * knead -
+                         qMax(0.0, std::sin(m_pawPhase * 0.5 + 0.4)) * knead +
+                         qMax(0.0, strideL) * 0.7 -
                          stretch * 3.0;
     const double liftR = qMax(0.0, std::sin(m_pawPhase + M_PI)) * 11.0 * pawTap +
-                         qMax(0.0, std::sin(m_pawPhase * 0.5 + M_PI * 0.5 + 0.4)) * knead -
+                         qMax(0.0, std::sin(m_pawPhase * 0.5 + M_PI * 0.5 + 0.4)) * knead +
+                         qMax(0.0, strideR) * 0.7 -
                          stretch * 3.0;
 
     auto drawLeg = [&](bool right) {
+        const double stride = right ? strideR : strideL;
         pr->save();
         if (right) {
             pr->translate(540.0, 0.0);
             pr->scale(-1.0, 1.0);
         }
-        // tuck the legs slightly upward in loaf mode, or raise & angle outward when standing on 2 legs
+        // tuck the legs slightly upward in loaf mode, raise high when standing on 2 legs, or swing when running
         if (stand > 0.001) {
-            pr->translate(232.0, 366.0);
-            pr->rotate(stand * 34.0);
-            pr->scale(1.0 - 0.06 * stand, 1.0 - 0.34 * stand);
-            pr->translate(-232.0, -366.0);
-            pr->translate(-stand * 10.0, -stand * 6.0);
+            pr->translate(232.0, 360.0);
+            pr->rotate(stand * 58.0);
+            pr->scale(1.0 - 0.10 * stand, 1.0 - 0.42 * stand);
+            pr->translate(-232.0, -360.0);
+            pr->translate(-stand * 18.0, -stand * 16.0);
+        } else if (run > 0.01) {
+            pr->translate(235.0, 366.0);
+            pr->rotate(stride * 0.9);
+            pr->translate(-235.0, -366.0);
         }
         pr->translate(0.0, 365.0);
         pr->scale(1.0 - 0.02 * loaf, 1.0 - 0.18 * loaf);
@@ -428,16 +449,21 @@ void CatRig::drawLegsAndPaws(QPainter *pr)
     };
 
     auto drawFrontPaw = [&](bool right, double lift) {
+        const double stride = right ? strideR : strideL;
         pr->save();
         if (right) {
             pr->translate(540.0, 0.0);
             pr->scale(-1.0, 1.0);
         }
         if (stand > 0.001) {
-            pr->translate(232.0, 366.0);
-            pr->rotate(stand * 34.0);
-            pr->translate(-232.0, -366.0);
-            pr->translate(-stand * 10.0, -stand * 42.0);
+            pr->translate(232.0, 360.0);
+            pr->rotate(stand * 58.0);
+            pr->translate(-232.0, -360.0);
+            pr->translate(-stand * 18.0, -stand * 64.0);
+        } else if (run > 0.01) {
+            pr->translate(235.0, 366.0);
+            pr->rotate(stride * 0.9);
+            pr->translate(-235.0, -366.0);
         }
         pr->translate(-lift * 0.12, -lift - loaf * 2.0);
         pr->translate(240.0, 472.0);

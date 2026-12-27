@@ -12,6 +12,7 @@ Item {
     property bool alwaysOnTop: true
     property bool hoverPill: true
     property bool standing: false
+    property bool running: true
     property color accent: Theme.rustHot
 
     signal modeSelected(string id)
@@ -20,6 +21,7 @@ Item {
     signal editRequested()
     signal muteToggled()
     signal standToggled()
+    signal runToggled()
     signal checkInSet(int minutes)
     signal pinToggled()
     signal hoverToggled()
@@ -36,7 +38,7 @@ Item {
     width: 306
     height: panel.height + 6
     opacity: opened ? 1.0 : 0.0
-    visible: opacity > 0.01
+    visible: opened || opacity > 0.01
     scale: opened ? 1.0 : 0.95
     transformOrigin: Item.TopRight
 
@@ -60,6 +62,12 @@ Item {
         color: Theme.cream
         border.width: 4
         border.color: Theme.ink
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: function(mouse) { mouse.accepted = true; }
+        }
 
         Column {
             id: col
@@ -226,42 +234,51 @@ Item {
             // ---------- toggles ----------
             Row {
                 width: parent.width
-                spacing: 5
+                spacing: 4
 
                 InkButton {
-                    width: (col.width - 15) / 4
+                    width: (col.width - 16) / 5
                     text: root.standing ? "2 Legs" : "4 Legs"
                     tone: "chip"
                     selected: root.standing
-                    fontSize: 10
-                    padH: 4
+                    fontSize: 9
+                    padH: 3
                     onClicked: root.standToggled()
                 }
                 InkButton {
-                    width: (col.width - 15) / 4
+                    width: (col.width - 16) / 5
+                    text: root.running ? "Run" : "Still"
+                    tone: "chip"
+                    selected: root.running
+                    fontSize: 9
+                    padH: 3
+                    onClicked: root.runToggled()
+                }
+                InkButton {
+                    width: (col.width - 16) / 5
                     text: root.muted ? "Muted" : "Mute"
                     tone: "chip"
                     selected: root.muted
-                    fontSize: 10
-                    padH: 4
+                    fontSize: 9
+                    padH: 3
                     onClicked: root.muteToggled()
                 }
                 InkButton {
-                    width: (col.width - 15) / 4
-                    text: root.alwaysOnTop ? "On top" : "Below"
+                    width: (col.width - 16) / 5
+                    text: root.alwaysOnTop ? "Top" : "Back"
                     tone: "chip"
                     selected: root.alwaysOnTop
-                    fontSize: 10
-                    padH: 4
+                    fontSize: 9
+                    padH: 3
                     onClicked: root.pinToggled()
                 }
                 InkButton {
-                    width: (col.width - 15) / 4
+                    width: (col.width - 16) / 5
                     text: "Pill"
                     tone: "chip"
                     selected: root.hoverPill
-                    fontSize: 10
-                    padH: 4
+                    fontSize: 9
+                    padH: 3
                     onClicked: root.hoverToggled()
                 }
             }

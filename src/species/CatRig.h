@@ -25,6 +25,8 @@ class CatRig : public QQuickPaintedItem {
     Q_PROPERTY(double gazeStrength READ gazeStrength WRITE setGazeStrength NOTIFY gazeChanged)
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
     Q_PROPERTY(bool standing READ standing WRITE setStanding NOTIFY standingChanged)
+    Q_PROPERTY(double runSpeed READ runSpeed WRITE setRunSpeed NOTIFY runSpeedChanged)
+    Q_PROPERTY(int facing READ facing WRITE setFacing NOTIFY facingChanged)
     Q_PROPERTY(QVariantList hitShapes READ hitShapes NOTIFY hitShapesChanged)
 
 public:
@@ -48,6 +50,10 @@ public:
     void setActive(bool active);
     bool standing() const { return m_standing; }
     void setStanding(bool standing);
+    double runSpeed() const { return m_runSpeed; }
+    void setRunSpeed(double speed);
+    int facing() const { return m_facing; }
+    void setFacing(int facing);
     QVariantList hitShapes() const { return m_hitShapes; }
 
     // Snappy reaction triggers; all are spring impulses, never hard cuts.
@@ -73,6 +79,8 @@ signals:
     void gazeChanged();
     void activeChanged();
     void standingChanged();
+    void runSpeedChanged();
+    void facingChanged();
     void hitShapesChanged();
 
 private:
@@ -150,6 +158,9 @@ private:
     bool m_active = true;
     bool m_standing = false;
     bool m_hasStandingOverride = false;
+    double m_runSpeed = 0.0;
+    double m_runPhase = 0.0;
+    int m_facing = 1;
 
     // animation state
     QTimer m_timer;

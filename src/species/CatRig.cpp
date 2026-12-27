@@ -217,6 +217,24 @@ void CatRig::setStanding(bool standing)
     emit standingChanged();
 }
 
+void CatRig::setRunSpeed(double speed)
+{
+    speed = qBound(0.0, speed, 2.0);
+    if (std::abs(speed - m_runSpeed) < 0.001)
+        return;
+    m_runSpeed = speed;
+    emit runSpeedChanged();
+}
+
+void CatRig::setFacing(int facing)
+{
+    facing = (facing < 0) ? -1 : 1;
+    if (m_facing == facing)
+        return;
+    m_facing = facing;
+    emit facingChanged();
+}
+
 void CatRig::updateTargets(bool snap)
 {
     for (int i = 0; i < P_Count; ++i) {
@@ -420,6 +438,13 @@ void CatRig::advance(double dt)
     if (m_tailPhase > twoPi)
         m_tailPhase = std::fmod(m_tailPhase, twoPi);
     m_pawPhase += dt * twoPi * (1.2 + 1.9 * p(P_PawTap) + 0.4 * p(P_Bounce));
+    if (m_runSpeed > 0.01) {
+        m_runPhase += dt * (11.0 * m_runSpeed);
+        if (m_runPhase > twoPi)
+            m_runPhase = std::fmod(m_runPhase, twoPi);
+    } else {
+        m_runPhase = 0.0;
+    }
     if (m_pawPhase > twoPi)
         m_pawPhase = std::fmod(m_pawPhase, twoPi);
 
@@ -463,16 +488,19 @@ void CatRig::computeTransforms()
     const double pop = m_popCur;
 
     m_bodySx = 1.0 + breath * 0.018 + puff * 0.040 + loaf * 0.036 + lean * 0.015 -
-               stand * 0.055 - m_stretchEnv * 0.012 - pop * 0.030 + gsx * 0.008;
-    m_bodySy = 1.0 + breath * 0.024 + puff * 0.012 - loaf * 0.052 + stand * 0.095 +
+               stand * 0.14 - m_stretchEnv * 0.012 - pop * 0.030 + gsx * 0.008;
+    m_bodySy = 1.0 + breath * 0.024 + puff * 0.012 - loaf * 0.052 + stand * 0.10 +
                m_stretchEnv * 0.045 + pop * 0.065 + lean * 0.010;
-    m_bodySx = qBound(0.80, m_bodySx, 1.25);
+    m_bodySx = qBound(0.76, m_bodySx, 1.25);
     m_bodySy = qBound(0.80, m_bodySy, 1.32);
 
+    const double runBounce = (m_runSpeed > 0.01) ? std::abs(std::sin(m_runPhase)) * 14.0 * m_runSpeed : 0.0;
+    const double runTilt = (m_runSpeed > 0.01) ? 7.5 * m_runSpeed : 0.0;
+
     m_bodyX = swayX + purr * 0.75 + m_shakeX + gsx * 1.2;
-    m_bodyY = -bounceH * 5.0 + loaf * 5.0 - stand * 28.0 + purr * 0.22 - m_stretchEnv * 7.0 +
+    m_bodyY = -bounceH * 5.0 + loaf * 5.0 - stand * 58.0 - runBounce + purr * 0.22 - m_stretchEnv * 7.0 +
               m_shakeY + gsy * 1.5;
-    m_bodyRot = weightTilt * 0.45 + m_shakeX * 0.06 - gsx * 0.5 + pop * 0.8;
+    m_bodyRot = weightTilt * 0.45 + runTilt + m_shakeX * 0.06 - gsx * 0.5 + pop * 0.8;
 
     m_neckW = mapPivot(QPointF(kCx, 286.0), QPointF(kCx, kGround),
                        QPointF(kCx + m_bodyX, kGround + m_bodyY), m_bodyRot, m_bodySx, m_bodySy);
