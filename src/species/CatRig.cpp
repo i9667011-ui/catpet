@@ -467,8 +467,9 @@ void CatRig::computeTransforms()
     const double bounceH = std::fabs(std::sin(m_bouncePhase)) * p(P_Bounce);
     const double purr = std::sin(m_purrPhase) * p(P_Purr);
     const double shakeAmt = p(P_Shake);
-    const double loaf = p(P_Loaf) * (1.0 - p(P_Stand));
-    const double stand = p(P_Stand);
+    const double effectiveStand = (m_runSpeed > 0.01) ? 0.0 : p(P_Stand);
+    const double loaf = p(P_Loaf) * (1.0 - effectiveStand);
+    const double stand = effectiveStand;
     const double puff = p(P_BodyPuff);
     const double lean = p(P_BodyLean);
     const double forward = p(P_HeadForward);

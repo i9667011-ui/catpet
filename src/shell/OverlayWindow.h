@@ -40,6 +40,9 @@ public:
     void hideOverlay();
     void toggleOverlay();
     void quitApp();
+    void moveTo(int x, int y);
+    QVariantMap screenBounds() const;
+    QVariantList visibleAppWindows() const;
     void requestKeyboard();
     void beginDrag();
     void dragUpdate();
@@ -65,7 +68,6 @@ private:
     QJsonObject handleCommand(const QJsonObject &req);
     void pollCursorOnce();
     void markCursorFailure();
-    void moveTo(int x, int y);
     void setPosition(int x, int y, bool persist);
     QRect screenGeometry() const;
     QString socketPath() const;

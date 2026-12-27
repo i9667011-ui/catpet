@@ -33,6 +33,9 @@ public:
     Q_INVOKABLE void requestKeyboard();
     Q_INVOKABLE void hideOverlay();
     Q_INVOKABLE void quitApp();
+    Q_INVOKABLE QVariantMap screenBounds();
+    Q_INVOKABLE void moveWindowTo(int x, int y);
+    Q_INVOKABLE QVariantList visibleAppWindows();
 
     // Called by OverlayWindow.
     void setPointer(double x, double y, bool valid);

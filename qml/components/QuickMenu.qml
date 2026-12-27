@@ -17,7 +17,7 @@ Item {
 
     signal modeSelected(string id)
     signal sayRequested()
-    signal promptRequested()
+    signal remindRequested()
     signal editRequested()
     signal muteToggled()
     signal standToggled()
@@ -217,10 +217,10 @@ Item {
                 }
                 InkButton {
                     width: (col.width - 12) / 3
-                    text: "Prompt"
+                    text: "Remind…"
                     tone: "paper"
                     fontSize: 12
-                    onClicked: root.promptRequested()
+                    onClicked: root.remindRequested()
                 }
                 InkButton {
                     width: (col.width - 12) / 3

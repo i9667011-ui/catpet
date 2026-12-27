@@ -99,3 +99,19 @@ void Bridge::quitApp()
     if (m_window)
         m_window->quitApp();
 }
+
+QVariantMap Bridge::screenBounds()
+{
+    return m_window ? m_window->screenBounds() : QVariantMap();
+}
+
+void Bridge::moveWindowTo(int x, int y)
+{
+    if (m_window)
+        m_window->moveTo(x, y);
+}
+
+QVariantList Bridge::visibleAppWindows()
+{
+    return m_window ? m_window->visibleAppWindows() : QVariantList();
+}

@@ -13,21 +13,37 @@ Item {
 
     property bool menuOpen: false
     property bool editorOpen: false
+    property bool remindOpen: false
     property bool autoRun: true
-    property real catScale: 0.34
+    property real catScale: 0.17
     property real menuX: 340
     property real menuY: 160
     property string editorModeId: ""
     property int maskCalls: 0
 
-    readonly property bool isRunningNow: autoRun && !menuOpen && !editorOpen && !bridge.dragging && !pillVisible
+    // Roaming state across the entire screen
+    property bool roamMoving: true
+    property real roamPosX: 0
+    property real roamPosY: 0
+    property real roamTargetX: 0
+    property real roamTargetY: 0
+    property bool roamInit: false
+    property string roamAppName: ""
+    property int roamWaitTicks: 0
+    property real roamSpeed: 2.8
+
+    // User reminder state
+    property string pendingReminderText: ""
+    property int remindMinutes: 5
+
+    readonly property bool isRunningNow: autoRun && roamMoving && !menuOpen && !editorOpen && !remindOpen && !bridge.dragging && !pillVisible
 
     // ---------------------------------------------------------------- the cat
     CatRig {
         id: cat
         objectName: "cat"
-        x: 228
-        y: 416
+        x: 279
+        y: 480
         width: 600
         height: 520
         transform: Scale {
@@ -41,29 +57,105 @@ Item {
         runSpeed: root.isRunningNow ? 1.0 : 0.0
         gazeX: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerX - (cat.x + 270 * root.catScale)) / (300 * root.catScale))) : 0
         gazeY: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerY - (cat.y + 210 * root.catScale)) / (230 * root.catScale))) : 0
-        gazeStrength: bridge.pointerValid ? ((root.menuOpen || root.editorOpen) ? 0.25 : 1.0) : 0.0
+        gazeStrength: bridge.pointerValid ? ((root.menuOpen || root.editorOpen || root.remindOpen) ? 0.25 : 1.0) : 0.0
+    }
 
-        onXChanged: root.recomputeMask()
+    function pickNextRoamTarget() {
+        var b = bridge.screenBounds();
+        if (!b || b.maxX === undefined)
+            return;
+        if (!root.roamInit) {
+            root.roamPosX = b.x;
+            root.roamPosY = b.y;
+            root.roamInit = true;
+        }
+        var apps = bridge.visibleAppWindows();
+        root.roamAppName = "";
+        if (apps && apps.length > 0 && Math.random() < 0.50) {
+            var app = apps[Math.floor(Math.random() * apps.length)];
+            // Stand on top edge or right beside the app window
+            var tx = app.x + app.w * (0.2 + Math.random() * 0.6) - 330;
+            var ty = (Math.random() < 0.65) ? (app.y - 568) : (app.y + app.h - 568);
+            root.roamTargetX = Math.max(b.minX, Math.min(b.maxX, tx));
+            root.roamTargetY = Math.max(b.minY, Math.min(b.maxY, ty));
+            root.roamAppName = app.name || "that app";
+        } else {
+            // Unexpected anywhere on screen, including edges
+            if (Math.random() < 0.35) {
+                var edge = Math.floor(Math.random() * 4);
+                if (edge === 0) { root.roamTargetX = b.minX; root.roamTargetY = b.minY + Math.random() * (b.maxY - b.minY); }
+                else if (edge === 1) { root.roamTargetX = b.maxX; root.roamTargetY = b.minY + Math.random() * (b.maxY - b.minY); }
+                else if (edge === 2) { root.roamTargetX = b.minX + Math.random() * (b.maxX - b.minX); root.roamTargetY = b.minY; }
+                else { root.roamTargetX = b.minX + Math.random() * (b.maxX - b.minX); root.roamTargetY = b.maxY; }
+            } else {
+                root.roamTargetX = b.minX + Math.random() * (b.maxX - b.minX);
+                root.roamTargetY = b.minY + Math.random() * (b.maxY - b.minY);
+            }
+        }
+        root.roamSpeed = 2.2 + Math.random() * 2.2;
+        root.roamMoving = true;
     }
 
     Timer {
         id: patrolTimer
         interval: 16
         repeat: true
-        running: root.isRunningNow && engine.visible
+        running: root.autoRun && !root.menuOpen && !root.editorOpen && !root.remindOpen && !bridge.dragging && !root.pillVisible && engine.visible
         onTriggered: {
-            var minX = 28;
-            var maxX = root.width - 600 * root.catScale - 28;
-            var step = 2.4 * cat.facing;
-            var nx = cat.x + step;
-            if (nx >= maxX) {
-                nx = maxX;
-                cat.facing = -1;
-            } else if (nx <= minX) {
-                nx = minX;
-                cat.facing = 1;
+            if (!root.roamInit) {
+                root.pickNextRoamTarget();
+                return;
             }
-            cat.x = nx;
+            if (!root.roamMoving) {
+                root.roamWaitTicks--;
+                if (root.roamWaitTicks <= 0)
+                    root.pickNextRoamTarget();
+                return;
+            }
+            var dx = root.roamTargetX - root.roamPosX;
+            var dy = root.roamTargetY - root.roamPosY;
+            var dist = Math.hypot(dx, dy);
+            if (dist <= root.roamSpeed + 1.0) {
+                root.roamPosX = root.roamTargetX;
+                root.roamPosY = root.roamTargetY;
+                bridge.moveWindowTo(Math.round(root.roamPosX), Math.round(root.roamPosY));
+                root.roamMoving = false;
+                root.roamWaitTicks = 80 + Math.floor(Math.random() * 140);
+                if (root.roamAppName !== "") {
+                    var r = Math.random();
+                    if (r < 0.45) {
+                        cat.triggerRoar(0.85);
+                        if (!engine.muted)
+                            engine.say("Kicked " + root.roamAppName + "!");
+                    } else {
+                        cat.standing = true;
+                        cat.triggerPop(0.8);
+                        if (!engine.muted)
+                            engine.say("Playing with " + root.roamAppName + "~");
+                    }
+                } else if (Math.random() < 0.35) {
+                    cat.standing = !cat.standing;
+                }
+                return;
+            }
+            if (Math.abs(dx) > 0.5)
+                cat.facing = (dx >= 0) ? 1 : -1;
+            root.roamPosX += (dx / dist) * root.roamSpeed;
+            root.roamPosY += (dy / dist) * root.roamSpeed;
+            bridge.moveWindowTo(Math.round(root.roamPosX), Math.round(root.roamPosY));
+        }
+    }
+
+    Timer {
+        id: reminderTimer
+        repeat: false
+        onTriggered: {
+            if (root.pendingReminderText !== "") {
+                cat.standing = true;
+                cat.triggerPop(1.0);
+                engine.say("Reminder: " + root.pendingReminderText);
+                root.pendingReminderText = "";
+            }
         }
     }
 
@@ -217,9 +309,11 @@ Item {
             root.menuOpen = false;
             engine.ask();
         }
-        onPromptRequested: {
+        onRemindRequested: {
             root.menuOpen = false;
-            engine.prompt();
+            root.remindOpen = true;
+            bridge.requestKeyboard();
+            remindField.forceActiveFocus();
         }
         onEditRequested: {
             root.menuOpen = false;
@@ -239,6 +333,96 @@ Item {
             root.menuOpen = false;
             bridge.quitApp();
         }
+    }
+
+    // ---------------------------------------------------------------- reminder popup
+    Rectangle {
+        id: remindPanel
+        visible: root.remindOpen
+        x: (root.width - width) / 2
+        y: 230
+        width: 280
+        height: remindCol.implicitHeight + 22
+        radius: 9
+        color: Theme.cream
+        border.width: 4
+        border.color: Theme.ink
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onPressed: function(mouse) { mouse.accepted = true; }
+        }
+
+        Column {
+            id: remindCol
+            x: 12
+            y: 11
+            width: parent.width - 24
+            spacing: 8
+
+            Text {
+                text: "REMIND ME"
+                font.family: Theme.mono
+                font.bold: true
+                font.pixelSize: 12
+                font.letterSpacing: 2.0
+                color: Theme.ink
+            }
+
+            InkField {
+                id: remindField
+                width: parent.width
+                placeholder: "Type reminder message…"
+            }
+
+            Row {
+                width: parent.width
+                spacing: 5
+                Repeater {
+                    model: [1, 5, 15, 30]
+                    InkButton {
+                        text: modelData + "m"
+                        tone: "chip"
+                        selected: root.remindMinutes === modelData
+                        fontSize: 10
+                        padH: 8
+                        onClicked: root.remindMinutes = modelData
+                    }
+                }
+            }
+
+            Row {
+                width: parent.width
+                spacing: 6
+                InkButton {
+                    width: (parent.width - 6) / 2
+                    text: "Set"
+                    tone: "primary"
+                    accent: engine.accentColor
+                    fontSize: 11
+                    onClicked: {
+                        var msg = remindField.text.trim();
+                        if (msg !== "") {
+                            root.pendingReminderText = msg;
+                            reminderTimer.interval = root.remindMinutes * 60 * 1000;
+                            reminderTimer.restart();
+                            engine.say("Okay! I'll remind you in " + root.remindMinutes + "m.");
+                        }
+                        remindField.text = "";
+                        root.remindOpen = false;
+                    }
+                }
+                InkButton {
+                    width: (parent.width - 6) / 2
+                    text: "Cancel"
+                    tone: "ghost"
+                    fontSize: 11
+                    onClicked: root.remindOpen = false
+                }
+            }
+        }
+        onVisibleChanged: root.recomputeMask()
     }
 
     // ---------------------------------------------------------------- mode editor
@@ -345,14 +529,21 @@ Item {
             shapes.push(uiShape(bubble, 3, 10));
         if (menu.visible)
             shapes.push(uiShape(menu, 4, 10));
+        if (remindPanel.visible)
+            shapes.push(uiShape(remindPanel, 4, 10));
         if (root.editorOpen)
             shapes.push({ kind: "rect", x: 0, y: 0, w: root.width, h: root.height });
         bridge.setHitShapes(shapes);
         maskCalls++;
     }
 
+    onRemindOpenChanged: {
+        bridge.setEditorOpen(editorOpen || remindOpen);
+        root.recomputeMask();
+    }
+
     onEditorOpenChanged: {
-        bridge.setEditorOpen(editorOpen);
+        bridge.setEditorOpen(editorOpen || remindOpen);
         root.recomputeMask();
     }
 

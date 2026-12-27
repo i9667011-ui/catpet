@@ -317,10 +317,14 @@ void OverlayWindow::moveTo(int x, int y)
 void OverlayWindow::setPosition(int x, int y, bool persist)
 {
     const QRect geo = screenGeometry();
-    const int maxX = qMax(geo.left(), geo.right() - kW + 1);
-    const int maxY = qMax(geo.top(), geo.bottom() - kH + 1);
-    x = qBound(geo.left(), x, maxX);
-    y = qBound(geo.top(), y, maxY);
+    // Allow the overlay window's empty padding to extend past screen edges so the small
+    // cat (centered around x=279, y=480 inside kW x kH) can reach all 4 screen edges.
+    const int minX = geo.left() - 270;
+    const int maxX = geo.right() - 385;
+    const int minY = geo.top() - 470;
+    const int maxY = geo.bottom() - 575;
+    x = qBound(minX, x, qMax(minX, maxX));
+    y = qBound(minY, y, qMax(minY, maxY));
     const bool changed = (x != m_x || y != m_y);
     m_x = x;
     m_y = y;
@@ -333,6 +337,86 @@ void OverlayWindow::setPosition(int x, int y, bool persist)
         m_config->state().y = m_y;
         m_config->saveState();
     }
+}
+
+QVariantMap OverlayWindow::screenBounds() const
+{
+    const QRect geo = screenGeometry();
+    const int minX = geo.left() - 270;
+    const int maxX = geo.right() - 385;
+    const int minY = geo.top() - 470;
+    const int maxY = geo.bottom() - 575;
+    QVariantMap m;
+    m.insert(QStringLiteral("minX"), minX);
+    m.insert(QStringLiteral("maxX"), qMax(minX, maxX));
+    m.insert(QStringLiteral("minY"), minY);
+    m.insert(QStringLiteral("maxY"), qMax(minY, maxY));
+    m.insert(QStringLiteral("x"), m_x);
+    m.insert(QStringLiteral("y"), m_y);
+    m.insert(QStringLiteral("screenX"), geo.left());
+    m.insert(QStringLiteral("screenY"), geo.top());
+    m.insert(QStringLiteral("screenW"), geo.width());
+    m.insert(QStringLiteral("screenH"), geo.height());
+    return m;
+}
+
+QVariantList OverlayWindow::visibleAppWindows() const
+{
+    QVariantList out;
+    const QString path = hyprSocketPath();
+    if (path.isEmpty() || !QFile::exists(path))
+        return out;
+
+    auto query = [&path](const QByteArray &cmd) -> QByteArray {
+        QLocalSocket sock;
+        sock.connectToServer(path);
+        if (!sock.waitForConnected(25))
+            return {};
+        sock.write(cmd);
+        if (!sock.waitForBytesWritten(25))
+            return {};
+        QByteArray buf;
+        while (sock.waitForReadyRead(25))
+            buf += sock.readAll();
+        return buf;
+    };
+
+    const QJsonDocument wsDoc = QJsonDocument::fromJson(query("j/activeworkspace"));
+    const int activeWs = wsDoc.isObject() ? wsDoc.object().value(QStringLiteral("id")).toInt(-1) : -1;
+
+    const QJsonDocument clientsDoc = QJsonDocument::fromJson(query("j/clients"));
+    if (!clientsDoc.isArray())
+        return out;
+
+    for (const QJsonValue &v : clientsDoc.array()) {
+        const QJsonObject o = v.toObject();
+        if (!o.value(QStringLiteral("mapped")).toBool(true) || o.value(QStringLiteral("hidden")).toBool(false))
+            continue;
+        if (activeWs >= 0) {
+            const int wsId = o.value(QStringLiteral("workspace")).toObject().value(QStringLiteral("id")).toInt(-2);
+            if (wsId != activeWs)
+                continue;
+        }
+        const QJsonArray at = o.value(QStringLiteral("at")).toArray();
+        const QJsonArray sz = o.value(QStringLiteral("size")).toArray();
+        if (at.size() < 2 || sz.size() < 2)
+            continue;
+        const int w = sz.at(0).toInt();
+        const int h = sz.at(1).toInt();
+        if (w < 60 || h < 60)
+            continue;
+        QVariantMap item;
+        item.insert(QStringLiteral("x"), at.at(0).toInt());
+        item.insert(QStringLiteral("y"), at.at(1).toInt());
+        item.insert(QStringLiteral("w"), w);
+        item.insert(QStringLiteral("h"), h);
+        QString cls = o.value(QStringLiteral("class")).toString();
+        if (cls.isEmpty())
+            cls = o.value(QStringLiteral("title")).toString();
+        item.insert(QStringLiteral("name"), cls);
+        out.append(item);
+    }
+    return out;
 }
 
 void OverlayWindow::setPointerLocal(double lx, double ly, bool valid)

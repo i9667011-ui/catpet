@@ -297,7 +297,7 @@ void CatRig::drawChest(QPainter *pr, const QPainterPath &)
 
 void CatRig::drawLegsAndPaws(QPainter *pr)
 {
-    const double stand = p(P_Stand);
+    const double stand = (m_runSpeed > 0.01) ? 0.0 : p(P_Stand);
     const double loaf = p(P_Loaf) * (1.0 - stand);
     const double pawTap = p(P_PawTap);
     const double purr = p(P_Purr);
