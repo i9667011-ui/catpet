@@ -11,6 +11,7 @@ Item {
     property int checkInMinutes: 0
     property bool alwaysOnTop: true
     property bool hoverPill: true
+    property bool standing: false
     property color accent: Theme.rustHot
 
     signal modeSelected(string id)
@@ -18,6 +19,7 @@ Item {
     signal promptRequested()
     signal editRequested()
     signal muteToggled()
+    signal standToggled()
     signal checkInSet(int minutes)
     signal pinToggled()
     signal hoverToggled()
@@ -117,7 +119,7 @@ Item {
                     delegate: Rectangle {
                         id: row
                         width: parent.width
-                        height: 42
+                        height: 35
                         radius: 5
                         property bool on: modelData.id === root.activeModeId
                         color: on ? Theme.ink : (rowArea.containsMouse ? Theme.creamLight : "transparent")
@@ -126,9 +128,9 @@ Item {
 
                         Rectangle {
                             x: 8
-                            y: 8
+                            y: 6
                             width: 7
-                            height: 26
+                            height: 23
                             radius: 3.5
                             color: modelData.accent_color
                             border.width: 1.5
@@ -224,33 +226,42 @@ Item {
             // ---------- toggles ----------
             Row {
                 width: parent.width
-                spacing: 6
+                spacing: 5
 
                 InkButton {
-                    width: (col.width - 12) / 3
+                    width: (col.width - 15) / 4
+                    text: root.standing ? "2 Legs" : "4 Legs"
+                    tone: "chip"
+                    selected: root.standing
+                    fontSize: 10
+                    padH: 4
+                    onClicked: root.standToggled()
+                }
+                InkButton {
+                    width: (col.width - 15) / 4
                     text: root.muted ? "Muted" : "Mute"
                     tone: "chip"
                     selected: root.muted
                     fontSize: 10
-                    padH: 6
+                    padH: 4
                     onClicked: root.muteToggled()
                 }
                 InkButton {
-                    width: (col.width - 12) / 3
+                    width: (col.width - 15) / 4
                     text: root.alwaysOnTop ? "On top" : "Below"
                     tone: "chip"
                     selected: root.alwaysOnTop
                     fontSize: 10
-                    padH: 6
+                    padH: 4
                     onClicked: root.pinToggled()
                 }
                 InkButton {
-                    width: (col.width - 12) / 3
-                    text: "Hover pill"
+                    width: (col.width - 15) / 4
+                    text: "Pill"
                     tone: "chip"
                     selected: root.hoverPill
                     fontSize: 10
-                    padH: 6
+                    padH: 4
                     onClicked: root.hoverToggled()
                 }
             }
@@ -301,7 +312,7 @@ Item {
                 InkButton {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Quit"
+                    text: "Turn Off"
                     tone: "danger"
                     fontSize: 11
                     minHeight: 28

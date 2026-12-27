@@ -24,6 +24,7 @@ class CatRig : public QQuickPaintedItem {
     Q_PROPERTY(double gazeY READ gazeY WRITE setGazeY NOTIFY gazeChanged)
     Q_PROPERTY(double gazeStrength READ gazeStrength WRITE setGazeStrength NOTIFY gazeChanged)
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
+    Q_PROPERTY(bool standing READ standing WRITE setStanding NOTIFY standingChanged)
     Q_PROPERTY(QVariantList hitShapes READ hitShapes NOTIFY hitShapesChanged)
 
 public:
@@ -45,6 +46,8 @@ public:
     void setGazeStrength(double s);
     bool active() const { return m_active; }
     void setActive(bool active);
+    bool standing() const { return m_standing; }
+    void setStanding(bool standing);
     QVariantList hitShapes() const { return m_hitShapes; }
 
     // Snappy reaction triggers; all are spring impulses, never hard cuts.
@@ -69,6 +72,7 @@ signals:
     void mouthOpenChanged();
     void gazeChanged();
     void activeChanged();
+    void standingChanged();
     void hitShapesChanged();
 
 private:
@@ -78,7 +82,7 @@ private:
         P_EyeOpen, P_EyeSquint, P_EyeSmile, P_EyeSharp, P_PupilSize,
         P_BrowAngle, P_BrowHeight, P_HeadTilt, P_HeadForward,
         P_BreathRate, P_BreathDepth, P_BodyPuff, P_BodyLean,
-        P_Shake, P_Bounce, P_Purr, P_PawTap, P_Loaf,
+        P_Shake, P_Bounce, P_Purr, P_PawTap, P_Loaf, P_Stand,
         P_FxAnger, P_FxSparkle, P_FxFocus, P_WhiskerTension,
         P_Count
     };
@@ -144,6 +148,8 @@ private:
     double m_mouthOpenProp = 0.0;
     double m_gazePropX = 0.0, m_gazePropY = 0.0, m_gazePropStrength = 0.0;
     bool m_active = true;
+    bool m_standing = false;
+    bool m_hasStandingOverride = false;
 
     // animation state
     QTimer m_timer;

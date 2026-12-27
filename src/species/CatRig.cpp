@@ -13,7 +13,7 @@ const char *kKeys[] = {
     "eye_open", "eye_squint", "eye_smile", "eye_sharp", "pupil_size",
     "brow_angle", "brow_height", "head_tilt", "head_forward",
     "breathing_rate", "breath_depth", "body_puff", "body_lean",
-    "shake", "bounce", "purr", "paw_tap", "loaf",
+    "shake", "bounce", "purr", "paw_tap", "loaf", "stand",
     "fx_anger", "fx_sparkle", "fx_focus", "whisker_tension"};
 
 const double kDefaults[] = {
@@ -22,17 +22,17 @@ const double kDefaults[] = {
     0.55, 0.25, 0.05, 0.08, 0.60,
     -0.03, 0.03, -2.0, 0.05,
     0.20, 0.50, 0.05, 0.05,
-    0.0, 0.05, 0.15, 0.05, 0.45,
+    0.0, 0.05, 0.15, 0.05, 0.45, 0.0,
     0.0, 0.10, 0.0, 0.20};
 
 const double kMin[] = {
     0.0, -0.4, 0.0, 0.0, -60.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.25,
-    -1.0, -0.5, -16.0, 0.0, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+    -1.0, -0.5, -16.0, 0.0, 0.04, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
     0.0, 0.0, 0.0, 0.0};
 
 const double kMax[] = {
     4.0, 1.4, 1.3, 1.2, 45.0, 1.2, 1.3, 1.5, 1.2, 1.0, 1.0, 1.0, 1.3,
-    1.0, 1.0, 16.0, 1.3, 1.2, 1.3, 1.0, 1.3, 1.0, 1.0, 1.0, 1.0, 1.0,
+    1.0, 1.0, 16.0, 1.3, 1.2, 1.3, 1.0, 1.3, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
     1.0, 1.0, 1.0, 1.0};
 
 inline double smooth01(double x)
@@ -77,6 +77,7 @@ CatRig::CatRig(QQuickItem *parent) : QQuickPaintedItem(parent)
         case P_BreathDepth:
             m_k[i] = 22.0; m_c[i] = 8.0; break;
         case P_Loaf:
+        case P_Stand:
             m_k[i] = 46.0; m_c[i] = 12.0; break;
         case P_Bounce:
             m_k[i] = 40.0; m_c[i] = 10.0; break;
@@ -203,6 +204,19 @@ void CatRig::setActive(bool active)
     emit activeChanged();
 }
 
+void CatRig::setStanding(bool standing)
+{
+    m_hasStandingOverride = true;
+    if (m_standing == standing)
+        return;
+    m_standing = standing;
+    m_spring[P_Stand].target = standing ? 1.0 : 0.0;
+    if (standing)
+        m_spring[P_Loaf].target = 0.0;
+    triggerPop(0.35);
+    emit standingChanged();
+}
+
 void CatRig::updateTargets(bool snap)
 {
     for (int i = 0; i < P_Count; ++i) {
@@ -211,10 +225,19 @@ void CatRig::updateTargets(bool snap)
         if (!ok || !std::isfinite(v))
             v = kDefaults[i];
         v = qBound(kMin[i], v, kMax[i]);
+        if (i == P_Stand && m_hasStandingOverride)
+            v = m_standing ? 1.0 : 0.0;
         m_spring[i].target = v;
         if (snap) {
             m_spring[i].value = v;
             m_spring[i].velocity = 0.0;
+        }
+    }
+    if (!m_hasStandingOverride) {
+        const bool nextStand = m_spring[P_Stand].target > 0.5;
+        if (m_standing != nextStand) {
+            m_standing = nextStand;
+            emit standingChanged();
         }
     }
     m_earTwitchRate = m_spring[P_EarTwitch].value;
@@ -419,7 +442,8 @@ void CatRig::computeTransforms()
     const double bounceH = std::fabs(std::sin(m_bouncePhase)) * p(P_Bounce);
     const double purr = std::sin(m_purrPhase) * p(P_Purr);
     const double shakeAmt = p(P_Shake);
-    const double loaf = p(P_Loaf);
+    const double loaf = p(P_Loaf) * (1.0 - p(P_Stand));
+    const double stand = p(P_Stand);
     const double puff = p(P_BodyPuff);
     const double lean = p(P_BodyLean);
     const double forward = p(P_HeadForward);
@@ -439,14 +463,15 @@ void CatRig::computeTransforms()
     const double pop = m_popCur;
 
     m_bodySx = 1.0 + breath * 0.018 + puff * 0.040 + loaf * 0.036 + lean * 0.015 -
-               m_stretchEnv * 0.012 - pop * 0.030 + gsx * 0.008;
-    m_bodySy = 1.0 + breath * 0.024 + puff * 0.012 - loaf * 0.052 + m_stretchEnv * 0.045 +
-               pop * 0.065 + lean * 0.010;
-    m_bodySx = qBound(0.82, m_bodySx, 1.25);
-    m_bodySy = qBound(0.80, m_bodySy, 1.28);
+               stand * 0.055 - m_stretchEnv * 0.012 - pop * 0.030 + gsx * 0.008;
+    m_bodySy = 1.0 + breath * 0.024 + puff * 0.012 - loaf * 0.052 + stand * 0.095 +
+               m_stretchEnv * 0.045 + pop * 0.065 + lean * 0.010;
+    m_bodySx = qBound(0.80, m_bodySx, 1.25);
+    m_bodySy = qBound(0.80, m_bodySy, 1.32);
 
     m_bodyX = swayX + purr * 0.75 + m_shakeX + gsx * 1.2;
-    m_bodyY = -bounceH * 5.0 + loaf * 5.0 + purr * 0.22 - m_stretchEnv * 7.0 + m_shakeY + gsy * 1.5;
+    m_bodyY = -bounceH * 5.0 + loaf * 5.0 - stand * 28.0 + purr * 0.22 - m_stretchEnv * 7.0 +
+              m_shakeY + gsy * 1.5;
     m_bodyRot = weightTilt * 0.45 + m_shakeX * 0.06 - gsx * 0.5 + pop * 0.8;
 
     m_neckW = mapPivot(QPointF(kCx, 286.0), QPointF(kCx, kGround),

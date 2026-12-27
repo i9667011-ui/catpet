@@ -35,6 +35,7 @@
         "purr": 0.0,
         "paw_tap": 0.55,
         "loaf": 0.0,
+        "stand": 0.0,
         "fx_anger": 1.0,
         "fx_sparkle": 0.0,
         "fx_focus": 0.15,
@@ -290,6 +291,7 @@
         "purr": 0.22,
         "paw_tap": 0.42,
         "loaf": 0.0,
+        "stand": 1.0,
         "fx_anger": 0.0,
         "fx_sparkle": 0.28,
         "fx_focus": 1.0,
@@ -339,6 +341,133 @@
           "Stay sharp. The next rep starts now.",
           "You're closer than you were five minutes ago. Keep pushing!",
           "Focus! Win this minute, then win the next one."
+        ]
+      }
+    },
+    {
+      "id": "angry",
+      "name": "Angry",
+      "builtin": true,
+      "description": "Pinned ears, sharp glare, claws out. Zero patience for distractions.",
+      "accent_color": "#d94e38",
+      "animation_state": {
+        "tail_speed": 2.9,
+        "tail_curl": -0.1,
+        "tail_sway": 0.9,
+        "tail_tension": 1.0,
+        "ear_angle": -44,
+        "ear_pin": 1.15,
+        "ear_perk": 0.0,
+        "ear_twitch": 0.75,
+        "eye_open": 0.58,
+        "eye_squint": 0.45,
+        "eye_smile": 0.0,
+        "eye_sharp": 1.0,
+        "pupil_size": 0.30,
+        "brow_angle": 1.0,
+        "brow_height": -0.22,
+        "head_tilt": -4.0,
+        "head_forward": 0.42,
+        "breathing_rate": 0.52,
+        "breath_depth": 0.7,
+        "body_puff": 0.88,
+        "body_lean": 0.36,
+        "shake": 0.6,
+        "bounce": 0.0,
+        "purr": 0.0,
+        "paw_tap": 0.75,
+        "loaf": 0.0,
+        "stand": 0.0,
+        "fx_anger": 1.0,
+        "fx_sparkle": 0.0,
+        "fx_focus": 0.0,
+        "whisker_tension": 0.9
+      },
+      "phrases": {
+        "on_start": [
+          "Hiss. Don't test my patience today.",
+          "Ears pinned, claws ready. What do you want?"
+        ],
+        "on_click": [
+          "Don't poke me unless you're actually working!",
+          "Touch my ears again and see what happens.",
+          "I am three seconds away from knocking your mug over.",
+          "Less clicking, more finishing."
+        ],
+        "on_mode_switch": [
+          "Angry mode. Now we're both mad. Let's use it.",
+          "Fangs out. Distractions don't survive here."
+        ],
+        "idle_check_in": [
+          "Still staring at the screen? Move.",
+          "Stop stalling before I shred your to-do list."
+        ],
+        "on_prompt": [
+          "Do the hard thing right now. No excuses."
+        ]
+      }
+    },
+    {
+      "id": "dark_motivation",
+      "name": "Dark Motivation",
+      "builtin": true,
+      "description": "Standing tall, cold focus, relentless truth. No comfort, only execution.",
+      "accent_color": "#9b5de5",
+      "animation_state": {
+        "tail_speed": 0.9,
+        "tail_curl": 0.15,
+        "tail_sway": 0.45,
+        "tail_tension": 0.85,
+        "ear_angle": -14,
+        "ear_pin": 0.25,
+        "ear_perk": 0.75,
+        "ear_twitch": 0.3,
+        "eye_open": 0.56,
+        "eye_squint": 0.28,
+        "eye_smile": 0.0,
+        "eye_sharp": 0.92,
+        "pupil_size": 0.34,
+        "brow_angle": 0.86,
+        "brow_height": -0.14,
+        "head_tilt": -2.0,
+        "head_forward": 0.38,
+        "breathing_rate": 0.28,
+        "breath_depth": 0.55,
+        "body_puff": 0.32,
+        "body_lean": 0.45,
+        "shake": 0.12,
+        "bounce": 0.08,
+        "purr": 0.0,
+        "paw_tap": 0.2,
+        "loaf": 0.0,
+        "stand": 1.0,
+        "fx_anger": 0.25,
+        "fx_sparkle": 0.0,
+        "fx_focus": 1.0,
+        "whisker_tension": 0.65
+      },
+      "phrases": {
+        "on_start": [
+          "Nobody is coming to save you. Lock in.",
+          "Silence the noise. Execute."
+        ],
+        "on_click": [
+          "Comfort is a slow poison. Keep moving.",
+          "They doubted you. Make them watch.",
+          "Rest when it's done, not when you're tired.",
+          "Pain is temporary. Regret is forever.",
+          "Outwork yesterday's version of you."
+        ],
+        "on_mode_switch": [
+          "Dark Motivation. Stand up. Own the hour.",
+          "No shortcuts. No sympathy. Only results."
+        ],
+        "idle_check_in": [
+          "Every minute you waste is a gift to your competition.",
+          "You didn't come this far to fold now."
+        ],
+        "on_prompt": [
+          "Nobody cares about your mood. Deliver the work."
         ]
       }
     }

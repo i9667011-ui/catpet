@@ -13,6 +13,7 @@ Item {
 
     property bool menuOpen: false
     property bool editorOpen: false
+    property real catScale: 0.48
     property real menuX: 340
     property real menuY: 160
     property string editorModeId: ""
@@ -22,16 +23,20 @@ Item {
     CatRig {
         id: cat
         objectName: "cat"
-        x: 30
-        y: 124
+        x: 186
+        y: 360
         width: 600
         height: 520
+        transform: Scale {
+            xScale: root.catScale
+            yScale: root.catScale
+        }
         active: engine.visible
         animationState: engine.activeAnimation
         accentColor: engine.accentColor
         mouthOpen: engine.mouthOpen
-        gazeX: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerX - 302) / 300)) : 0
-        gazeY: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerY - 334) / 230)) : 0
+        gazeX: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerX - (cat.x + 270 * root.catScale)) / (300 * root.catScale))) : 0
+        gazeY: bridge.pointerValid ? Math.max(-1, Math.min(1, (bridge.pointerY - (cat.y + 210 * root.catScale)) / (230 * root.catScale))) : 0
         gazeStrength: bridge.pointerValid ? ((root.menuOpen || root.editorOpen) ? 0.25 : 1.0) : 0.0
     }
 
@@ -108,8 +113,8 @@ Item {
     // ---------------------------------------------------------------- speech bubble
     PetBubble {
         id: bubble
-        x: Math.max(10, Math.min(root.width - width - 10, 330 - width / 2))
-        y: 168 - height
+        x: Math.max(10, Math.min(root.width - width - 10, cat.x + 270 * root.catScale - width / 2))
+        y: cat.y + 68 * root.catScale - height
         fullText: engine.bubbleText
         shownText: engine.visibleText
         speaker: String(engine.activeMode.name || "")
@@ -129,8 +134,8 @@ Item {
     // ---------------------------------------------------------------- hover pill
     HoverPill {
         id: pill
-        x: 438
-        y: 232
+        x: cat.x + 390 * root.catScale
+        y: cat.y + 180 * root.catScale
         visible: root.pillVisible
         accent: engine.accentColor
 
@@ -168,6 +173,7 @@ Item {
         checkInMinutes: engine.checkInMinutes
         alwaysOnTop: engine.alwaysOnTop
         hoverPill: engine.hoverPill
+        standing: cat.standing
         accent: engine.accentColor
 
         onVisibleChanged: root.recomputeMask()
@@ -192,6 +198,7 @@ Item {
             root.openEditor();
         }
         onMuteToggled: engine.setMuted(!engine.muted)
+        onStandToggled: cat.standing = !cat.standing
         onCheckInSet: function (minutes) { engine.setCheckInMinutes(minutes); }
         onPinToggled: engine.setAlwaysOnTop(!engine.alwaysOnTop)
         onHoverToggled: engine.setHoverPill(!engine.hoverPill)
@@ -220,8 +227,10 @@ Item {
         var hs = cat.hitShapes;
         if (!hs || hs.length === 0)
             return false;
-        var lx = px - cat.x;
-        var ly = py - cat.y;
+        var sc = root.catScale;
+        var lx = (px - cat.x) / sc;
+        var ly = (py - cat.y) / sc;
+        var padLocal = pad / sc;
         for (var i = 0; i < hs.length; ++i) {
             var s = hs[i];
             if (s.kind !== "ellipse")
@@ -234,11 +243,11 @@ Item {
             var rx = s.rx;
             var ry = s.ry;
             if (i <= 3) {            // torso + paws + head
-                rx += pad;
-                ry += pad;
+                rx += padLocal;
+                ry += padLocal;
             } else if (i <= 5) {     // ears
-                rx += pad * 0.25;
-                ry += pad * 0.25;
+                rx += padLocal * 0.25;
+                ry += padLocal * 0.25;
             } else {                 // tail segments
                 rx += 8;
                 ry += 8;
@@ -286,14 +295,15 @@ Item {
         var shapes = [];
         if (cat.visible) {
             var hs = cat.hitShapes;
+            var sc = root.catScale;
             for (var i = 0; i < hs.length; ++i) {
                 var s = hs[i];
                 shapes.push({
                     kind: "ellipse",
-                    cx: s.cx + cat.x,
-                    cy: s.cy + cat.y,
-                    rx: s.rx,
-                    ry: s.ry,
+                    cx: s.cx * sc + cat.x,
+                    cy: s.cy * sc + cat.y,
+                    rx: s.rx * sc,
+                    ry: s.ry * sc,
                     angle: s.angle
                 });
             }

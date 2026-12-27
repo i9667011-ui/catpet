@@ -287,19 +287,36 @@ void CatRig::drawChest(QPainter *pr, const QPainterPath &)
 
 void CatRig::drawLegsAndPaws(QPainter *pr)
 {
-    const double loaf = p(P_Loaf);
+    const double stand = p(P_Stand);
+    const double loaf = p(P_Loaf) * (1.0 - stand);
     const double pawTap = p(P_PawTap);
     const double purr = p(P_Purr);
     const double stretch = m_stretchEnv;
 
-    // back paws peeking out at the haunches
+    // back paws peeking out at the haunches (or planted as hind feet when standing on 2 legs)
     auto drawBackPaw = [&](bool right) {
         pr->save();
         if (right) {
             pr->translate(540.0, 0.0);
             pr->scale(-1.0, 1.0);
         }
-        pr->translate(0.0, -loaf * 2.0);
+        pr->translate(stand * 36.0, -loaf * 2.0 + stand * 26.0);
+        if (stand > 0.01) {
+            // draw hind leg pillar connecting torso down to planted hind foot
+            QPainterPath hindLeg;
+            hindLeg.moveTo(156, 444);
+            hindLeg.cubicTo(154, 466, 156, 480, 160, 492);
+            hindLeg.lineTo(196, 492);
+            hindLeg.cubicTo(195, 476, 194, 460, 192, 444);
+            hindLeg.closeSubpath();
+            pr->setPen(Qt::NoPen);
+            pr->setBrush(kSand);
+            pr->drawPath(hindLeg);
+            pr->setBrush(Qt::NoBrush);
+            pr->setPen(inkPen(4.4));
+            pr->drawLine(QPointF(156, 450), QPointF(160, 490));
+            pr->drawLine(QPointF(192, 452), QPointF(196, 490));
+        }
         QPainterPath bp;
         bp.moveTo(158, 492);
         bp.cubicTo(157, 481, 170, 476, 185, 477);
@@ -338,7 +355,14 @@ void CatRig::drawLegsAndPaws(QPainter *pr)
             pr->translate(540.0, 0.0);
             pr->scale(-1.0, 1.0);
         }
-        // tuck the legs slightly upward in loaf mode
+        // tuck the legs slightly upward in loaf mode, or raise & angle outward when standing on 2 legs
+        if (stand > 0.001) {
+            pr->translate(232.0, 366.0);
+            pr->rotate(stand * 34.0);
+            pr->scale(1.0 - 0.06 * stand, 1.0 - 0.34 * stand);
+            pr->translate(-232.0, -366.0);
+            pr->translate(-stand * 10.0, -stand * 6.0);
+        }
         pr->translate(0.0, 365.0);
         pr->scale(1.0 - 0.02 * loaf, 1.0 - 0.18 * loaf);
         pr->translate(0.0, -365.0);
@@ -408,6 +432,12 @@ void CatRig::drawLegsAndPaws(QPainter *pr)
         if (right) {
             pr->translate(540.0, 0.0);
             pr->scale(-1.0, 1.0);
+        }
+        if (stand > 0.001) {
+            pr->translate(232.0, 366.0);
+            pr->rotate(stand * 34.0);
+            pr->translate(-232.0, -366.0);
+            pr->translate(-stand * 10.0, -stand * 42.0);
         }
         pr->translate(-lift * 0.12, -lift - loaf * 2.0);
         pr->translate(240.0, 472.0);
