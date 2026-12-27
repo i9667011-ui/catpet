@@ -216,7 +216,7 @@ Item {
                 }
                 InkButton {
                     width: (col.width - 12) / 3
-                    text: "Edit…"
+                    text: "+ Quotes"
                     tone: "paper"
                     fontSize: 12
                     onClicked: root.editRequested()

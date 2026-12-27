@@ -13,7 +13,7 @@ Item {
 
     property bool menuOpen: false
     property bool editorOpen: false
-    property real catScale: 0.48
+    property real catScale: 0.34
     property real menuX: 340
     property real menuY: 160
     property string editorModeId: ""
@@ -23,8 +23,8 @@ Item {
     CatRig {
         id: cat
         objectName: "cat"
-        x: 186
-        y: 360
+        x: 228
+        y: 440
         width: 600
         height: 520
         transform: Scale {

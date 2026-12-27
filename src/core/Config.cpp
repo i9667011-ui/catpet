@@ -105,9 +105,6 @@ CoreConfig::CoreConfig(QObject *parent) : QObject(parent) {}
 bool CoreConfig::ensureUserConfig(QString *error)
 {
     const QString path = modesPath();
-    if (QFileInfo::exists(path))
-        return true;
-    QDir().mkpath(configDir());
     QFile bundled(QStringLiteral(":/config/modes.json"));
     if (!bundled.exists()) {
         if (error)
@@ -119,17 +116,64 @@ bool CoreConfig::ensureUserConfig(QString *error)
             *error = QStringLiteral("Could not read bundled starter config.");
         return false;
     }
-    QSaveFile out(path);
-    if (!out.open(QIODevice::WriteOnly)) {
-        if (error)
-            *error = QStringLiteral("Could not create %1").arg(path);
-        return false;
+    const QByteArray bundledBytes = bundled.readAll();
+
+    if (!QFileInfo::exists(path)) {
+        QDir().mkpath(configDir());
+        QSaveFile out(path);
+        if (!out.open(QIODevice::WriteOnly)) {
+            if (error)
+                *error = QStringLiteral("Could not create %1").arg(path);
+            return false;
+        }
+        out.write(bundledBytes);
+        if (!out.commit()) {
+            if (error)
+                *error = QStringLiteral("Could not write %1").arg(path);
+            return false;
+        }
+        return true;
     }
-    out.write(bundled.readAll());
-    if (!out.commit()) {
-        if (error)
-            *error = QStringLiteral("Could not write %1").arg(path);
-        return false;
+
+    // Merge any new builtin modes from the bundled config into existing user modes.json.
+    QFile existing(path);
+    if (!existing.open(QIODevice::ReadOnly))
+        return true;
+    const QJsonDocument userDoc = QJsonDocument::fromJson(existing.readAll());
+    const QJsonDocument bundledDoc = QJsonDocument::fromJson(bundledBytes);
+    existing.close();
+    if (!userDoc.isObject() || !bundledDoc.isObject())
+        return true;
+
+    QJsonObject userObj = userDoc.object();
+    QJsonArray userModes = userObj.value(QStringLiteral("modes")).toArray();
+    const QJsonArray bundledModes = bundledDoc.object().value(QStringLiteral("modes")).toArray();
+
+    QSet<QString> existingIds;
+    for (const QJsonValue &v : userModes) {
+        const QString id = v.toObject().value(QStringLiteral("id")).toString();
+        if (!id.isEmpty())
+            existingIds.insert(id);
+    }
+
+    bool changed = false;
+    for (const QJsonValue &v : bundledModes) {
+        const QJsonObject bm = v.toObject();
+        const QString id = bm.value(QStringLiteral("id")).toString();
+        if (!id.isEmpty() && !existingIds.contains(id)) {
+            userModes.append(bm);
+            existingIds.insert(id);
+            changed = true;
+        }
+    }
+
+    if (changed) {
+        userObj.insert(QStringLiteral("modes"), userModes);
+        QSaveFile out(path);
+        if (out.open(QIODevice::WriteOnly)) {
+            out.write(QJsonDocument(userObj).toJson(QJsonDocument::Indented));
+            out.commit();
+        }
     }
     return true;
 }
