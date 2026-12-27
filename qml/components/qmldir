@@ -1,0 +1,8 @@
+singleton Theme 1.0 Theme.qml
+InkButton 1.0 InkButton.qml
+InkField 1.0 InkField.qml
+InkTextArea 1.0 InkTextArea.qml
+PetBubble 1.0 PetBubble.qml
+HoverPill 1.0 HoverPill.qml
+QuickMenu 1.0 QuickMenu.qml
+ModeEditor 1.0 ModeEditor.qml

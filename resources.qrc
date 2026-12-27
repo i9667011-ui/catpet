@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/">
+        <file>config/modes.json</file>
+        <file>qml/Overlay.qml</file>
+        <file>qml/components/qmldir</file>
+        <file>qml/components/Theme.qml</file>
+        <file>qml/components/InkButton.qml</file>
+        <file>qml/components/InkField.qml</file>
+        <file>qml/components/InkTextArea.qml</file>
+        <file>qml/components/PetBubble.qml</file>
+        <file>qml/components/HoverPill.qml</file>
+        <file>qml/components/QuickMenu.qml</file>
+        <file>qml/components/ModeEditor.qml</file>
+    </qresource>
+</RCC>

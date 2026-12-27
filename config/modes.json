@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "species": "cat",
+  "modes": [
+    {
+      "id": "lockin",
+      "name": "Lock-In",
+      "builtin": true,
+      "description": "Blunt tough-love accountability when the deadline is real and your excuses are not.",
+      "accent_color": "#d94e38",
+      "animation_state": {
+        "tail_speed": 2.4,
+        "tail_curl": 0.02,
+        "tail_sway": 0.75,
+        "tail_tension": 0.92,
+        "ear_angle": -34,
+        "ear_pin": 1.0,
+        "ear_perk": 0.0,
+        "ear_twitch": 0.55,
+        "eye_open": 0.64,
+        "eye_squint": 0.3,
+        "eye_smile": 0.0,
+        "eye_sharp": 0.95,
+        "pupil_size": 0.36,
+        "brow_angle": 1.0,
+        "brow_height": 0.25,
+        "head_tilt": -2.5,
+        "head_forward": 0.35,
+        "breathing_rate": 0.46,
+        "breath_depth": 0.65,
+        "body_puff": 0.72,
+        "body_lean": 0.32,
+        "shake": 0.65,
+        "bounce": 0.0,
+        "purr": 0.0,
+        "paw_tap": 0.55,
+        "loaf": 0.0,
+        "fx_anger": 1.0,
+        "fx_sparkle": 0.0,
+        "fx_focus": 0.15,
+        "whisker_tension": 0.7
+      },
+      "phrases": {
+        "on_start": [
+          "Clock's ticking. I'm watching you now.",
+          "All right, slacker. The cat is on the clock.",
+          "Lock-In engaged. Your excuses have been evicted.",
+          "Look alive. I didn't boot up to watch you scroll."
+        ],
+        "on_click": [
+          "Get back to work, you ugly bastard.",
+          "Unless that tab is paying rent, close it.",
+          "You call that focus? I've seen goldfish with longer attention spans.",
+          "Tick tock. Your deadline doesn't care about your feelings.",
+          "One task. Pick it. Finish it. It's not a group project.",
+          "Come on, genius. Make the next ten minutes count.",
+          "I can hear the procrastination from here. It's loud.",
+          "You've got the discipline of a wet sock. Borrow some of mine.",
+          "Stop polishing your to-do list and actually do one.",
+          "That 'quick break' is now a hostage situation. Rescue your afternoon.",
+          "Nobody's coming to save your draft. Be your own cavalry.",
+          "Your future self is filing a complaint. Get moving.",
+          "Scroll one more inch and I'm coughing up a hairball on your keyboard.",
+          "Eyes on the prize, not on whatever that feed is selling you."
+        ],
+        "on_mode_switch": [
+          "Finally. Lock-In mode. Let's turn this mess into something decent.",
+          "Good choice. The nice cat is off duty until the work is done.",
+          "Cracking the whip. Metaphorically. I have no thumbs.",
+          "Lock-In engaged. The vibe is now: deadline with teeth."
+        ],
+        "idle_check_in": [
+          "Check-in: are you actually working, or just practicing your mouse-moving form?",
+          "Still on task? Because 'almost done' has been almost done for a while.",
+          "Quick audit: what did you finish in the last stretch? Say it out loud.",
+          "Back to it. Future you is watching, and they're not impressed yet.",
+          "Time check. If you can't name the next step, you're stalling.",
+          "Hey. Deadline. Remember her? She's still outside.",
+          "Productive people take breaks on purpose. Which one was that?",
+          "Close the extra tabs before they unionize."
+        ],
+        "on_prompt": [
+          "Get back to work, you ugly bastard.",
+          "Focus. Ten focused minutes, then you can brag.",
+          "Pick the ugliest task and murder it first.",
+          "Stop negotiating with yourself. You'll lose."
+        ]
+      }
+    },
+    {
+      "id": "happy",
+      "name": "Happy / Supportive",
+      "builtin": true,
+      "description": "Warm, encouraging and quietly proud of you. Also reminds you to drink water, human.",
+      "accent_color": "#f7df97",
+      "animation_state": {
+        "tail_speed": 0.72,
+        "tail_curl": 0.95,
+        "tail_sway": 0.32,
+        "tail_tension": 0.3,
+        "ear_angle": 8,
+        "ear_pin": 0.0,
+        "ear_perk": 0.45,
+        "ear_twitch": 0.4,
+        "eye_open": 0.42,
+        "eye_squint": 0.0,
+        "eye_smile": 1.0,
+        "eye_sharp": 0.0,
+        "pupil_size": 0.8,
+        "brow_angle": -0.28,
+        "brow_height": 0.28,
+        "head_tilt": 6.5,
+        "head_forward": 0.08,
+        "breathing_rate": 0.3,
+        "breath_depth": 0.5,
+        "body_puff": 0.05,
+        "body_lean": 0.05,
+        "shake": 0.0,
+        "bounce": 0.34,
+        "purr": 0.9,
+        "paw_tap": 0.22,
+        "loaf": 0.0,
+        "fx_anger": 0.0,
+        "fx_sparkle": 1.0,
+        "fx_focus": 0.0,
+        "whisker_tension": 0.25
+      },
+      "phrases": {
+        "on_start": [
+          "Oh, hello! I'm here, I'm purring, and I believe in you.",
+          "Happy mode: activated. You're doing better than you think.",
+          "Hi! Pull up a chair. We've got this, one small step at a time.",
+          "There you are. I saved you the warm spot."
+        ],
+        "on_click": [
+          "You're doing better than you think. I'm purring in your honor.",
+          "One small step still counts. I'm proud of you for taking it.",
+          "You don't have to be perfect. You just have to keep showing up.",
+          "That thing you've been avoiding? You can do a tiny version of it now.",
+          "Progress isn't always loud. Sometimes it's just opening the file.",
+          "Be as kind to yourself as you are to your favorite person.",
+          "I believe in you. Also, have you had water? Have some water.",
+          "Look how far you've come. Now look at your posture. Sit up, love.",
+          "You survived every hard day so far. That's a perfect record.",
+          "Unclench your jaw. Drop your shoulders. There. Better already.",
+          "Whatever you finished today, even the boring part, counts.",
+          "You're allowed to rest without earning it first.",
+          "Small consistent steps beat one heroic all-nighter. I'm just saying.",
+          "I'm giving you a slow blink. That's cat for 'you've got this'."
+        ],
+        "on_mode_switch": [
+          "Happy mode! Come here, you deserve a soft landing.",
+          "Switching to supportive. I've got warm words and a warm tail curl for you.",
+          "Oh good, we're being gentle with ourselves now. I approve.",
+          "Supportive cat reporting for duty. Snacks and kindness all around."
+        ],
+        "idle_check_in": [
+          "Gentle check-in: how's your energy? Be honest, then be kind about it.",
+          "You've been at it for a while. Water, a stretch, and a few slow blinks?",
+          "Tiny reminder: you're a person, not a productivity machine.",
+          "Take a breath. Not the shallow kind. The kind that reaches your shoulders.",
+          "Hey, lovely human. Whatever you did since my last nudge, it mattered.",
+          "If today feels heavy, make the next step smaller. I'll wait right here.",
+          "Look away from the screen for ten seconds. I'll guard your thoughts.",
+          "You're doing enough for right now. Truly."
+        ],
+        "on_prompt": [
+          "You've got this. One gentle step at a time.",
+          "Breathe in. Breathe out. I'm right here.",
+          "Don't forget to drink some water, wonderful human.",
+          "Celebrate one tiny win from today. Go on, I'm listening."
+        ]
+      }
+    },
+    {
+      "id": "chill",
+      "name": "Chill / Dry",
+      "builtin": true,
+      "description": "Calm, loafed, and quietly sarcastic. The roommate who never does the dishes but always has the tea.",
+      "accent_color": "#c2a571",
+      "animation_state": {
+        "tail_speed": 0.2,
+        "tail_curl": 0.55,
+        "tail_sway": 0.33,
+        "tail_tension": 0.3,
+        "ear_angle": -4,
+        "ear_pin": 0.0,
+        "ear_perk": 0.0,
+        "ear_twitch": 0.25,
+        "eye_open": 0.5,
+        "eye_squint": 0.34,
+        "eye_smile": 0.12,
+        "eye_sharp": 0.04,
+        "pupil_size": 0.62,
+        "brow_angle": -0.05,
+        "brow_height": 0.02,
+        "head_tilt": -3.0,
+        "head_forward": 0.0,
+        "breathing_rate": 0.18,
+        "breath_depth": 0.55,
+        "body_puff": 0.0,
+        "body_lean": 0.0,
+        "shake": 0.0,
+        "bounce": 0.05,
+        "purr": 0.18,
+        "paw_tap": 0.06,
+        "loaf": 0.72,
+        "fx_anger": 0.0,
+        "fx_sparkle": 0.18,
+        "fx_focus": 0.0,
+        "whisker_tension": 0.14
+      },
+      "phrases": {
+        "on_start": [
+          "Oh. You're here. I was just loafing, but I can loaf at you.",
+          "Chill mode. No thoughts, just vibes and mildly judgmental eye contact.",
+          "I'm awake. Technically. What do you need, human?",
+          "System online. Motivation sold separately."
+        ],
+        "on_click": [
+          "I'm not lazy. I'm on energy-saving mode. You should try it.",
+          "Sure, I'll help. After this nap. Which is now. So, later.",
+          "You clicked me. Bold move for someone with unfinished tasks.",
+          "Relax. The world won't end. Probably. I checked the forecast.",
+          "My to-do list has one item: 'be a cat.' Crushing it.",
+          "Have you tried staring at the problem until it feels awkward?",
+          "I'd offer advice, but my paws are full of nothing.",
+          "Calm down. Or don't. I'm a cat, not a therapist. Though I do listen.",
+          "The secret to productivity is a good nap. I've had four today.",
+          "You're doing fine. Lower the bar a little and do it anyway.",
+          "Chaos is just change that forgot to make a plan. You're welcome.",
+          "If it's urgent, tell me tomorrow.",
+          "I believe in you. In a low-effort, very casual sort of way.",
+          "Take a breath. Not too deep, you'll get dizzy."
+        ],
+        "on_mode_switch": [
+          "Chill mode. The bar is on the floor. Join me.",
+          "Fine, we're relaxing now. Doctor's orders. I'm not a doctor.",
+          "Slowing it down. You could too, you know.",
+          "Chill mode engaged. Nothing matters and that's oddly comforting."
+        ],
+        "idle_check_in": [
+          "Just checking in. Still alive? Good. Carry on, quietly.",
+          "You've been going for a bit. Maybe stretch? Or don't. I'm not your boss.",
+          "Hydration check. I'd drink your water, but I lack thumbs and manners.",
+          "Status report: you exist, time is passing, everything is fine-ish.",
+          "Look at you, doing things. Suspicious. Keep it up, I guess.",
+          "Blink. Your eyes will thank you. I've only got the two, so I'm careful.",
+          "If the screen looks blurry, it might be the screen. Or you need a break.",
+          "Gentle reminder that the world keeps spinning whether you panic or not. Might as well not."
+        ],
+        "on_prompt": [
+          "Breathe. It's cheaper than panicking.",
+          "Do the next small thing. Then maybe a nap.",
+          "You're overthinking it. I can tell from here.",
+          "Everything is fine. Mostly. Probably. Enough."
+        ]
+      }
+    },
+    {
+      "id": "hype",
+      "name": "Hype / Coach",
+      "builtin": true,
+      "description": "Lean in, ears up, eyes sharp. Your tiny relentless coach with zero volume control.",
+      "accent_color": "#e0905c",
+      "animation_state": {
+        "tail_speed": 1.35,
+        "tail_curl": 0.25,
+        "tail_sway": 0.6,
+        "tail_tension": 0.72,
+        "ear_angle": 16,
+        "ear_pin": 0.0,
+        "ear_perk": 1.0,
+        "ear_twitch": 0.6,
+        "eye_open": 0.96,
+        "eye_squint": 0.02,
+        "eye_smile": 0.0,
+        "eye_sharp": 0.52,
+        "pupil_size": 0.46,
+        "brow_angle": 0.38,
+        "brow_height": 0.5,
+        "head_tilt": 2.0,
+        "head_forward": 0.5,
+        "breathing_rate": 0.38,
+        "breath_depth": 0.65,
+        "body_puff": 0.25,
+        "body_lean": 0.82,
+        "shake": 0.14,
+        "bounce": 0.42,
+        "purr": 0.22,
+        "paw_tap": 0.42,
+        "loaf": 0.0,
+        "fx_anger": 0.0,
+        "fx_sparkle": 0.28,
+        "fx_focus": 1.0,
+        "whisker_tension": 0.55
+      },
+      "phrases": {
+        "on_start": [
+          "Ears up, eyes sharp, paws ready. Let's make today regret showing up.",
+          "Coach is in the building! First quarter starts right now.",
+          "Locked in and leaning forward. Give me one good rep, human.",
+          "You showed up. That's the first point on the board. Let's get the next one."
+        ],
+        "on_click": [
+          "Eyes up, shoulders back, one clean rep. Go!",
+          "You don't need motivation. You need to start the timer. Ten minutes. Now.",
+          "Done is undefeated. Perfection is 0 and 47. Who do you want on your team?",
+          "Focus is a muscle. This is a set. Give me five more minutes.",
+          "You didn't come this far to only come this far. Push!",
+          "Make the next move so small it's impossible to fail. Then do it again.",
+          "Excuses are just warm-up stretches for quitting. Cut it out.",
+          "Your future self is cheering from the finish line. Give them something to cheer about.",
+          "Nobody feels ready. Start anyway and let ready catch up.",
+          "You've got one job right now: the next right thing. Attack it.",
+          "That little progress? That's momentum. Feed it!",
+          "Champions count reps, not moods. Get your reps in.",
+          "Look at the goal. Now look at the next step. Stay there. Move.",
+          "You're one focused sprint away from feeling unstoppable. Prove me right."
+        ],
+        "on_mode_switch": [
+          "Hype mode! Chin down, eyes up, let's attack this thing!",
+          "Coach mode online. We're leaning in now, no coasting.",
+          "Now we're talking! Give me your full attention and I'll give you the push.",
+          "Ears forward, game face on. Let's run it back!"
+        ],
+        "idle_check_in": [
+          "Water break! Thirty seconds. Then back in the game.",
+          "Check your form: feet flat, back straight, eyes on the target.",
+          "Halftime report! What's the score, and what's the next play?",
+          "One more sprint before the next break. You've got this rep in you.",
+          "Don't drift! Pick the next task and make it your only opponent.",
+          "Momentum check! Small win, right now. Let's go!",
+          "Deep breath in. Big exhale out. Reset. Ready? Move!",
+          "You've already done hard things today. Add one more to the highlight reel."
+        ],
+        "on_prompt": [
+          "Let's go! Pick one thing and crush the next ten minutes.",
+          "Stay sharp. The next rep starts now.",
+          "You're closer than you were five minutes ago. Keep pushing!",
+          "Focus! Win this minute, then win the next one."
+        ]
+      }
+    }
+  ]
+}

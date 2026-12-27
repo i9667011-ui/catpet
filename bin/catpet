@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""CLI wrapper for the CatPet desktop overlay."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+
+def socket_path() -> str:
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    return os.path.join(runtime, "catpet.sock")
+
+
+def find_overlay_binary() -> str | None:
+    here = Path(__file__).resolve().parent
+    candidates = [
+        here / "catpet-overlay",
+        here.parent / "build" / "catpet-overlay",
+        Path("/home/ismael/Work/catpet/build/catpet-overlay"),
+    ]
+    for candidate in candidates:
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return shutil.which("catpet-overlay")
+
+
+def send_command(payload: dict) -> dict:
+    sock_path = socket_path()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        client.settimeout(3.0)
+        client.connect(sock_path)
+        client.sendall((json.dumps(payload) + "\n").encode("utf-8"))
+        chunks: list[bytes] = []
+        while True:
+            data = client.recv(4096)
+            if not data:
+                break
+            chunks.append(data)
+            if b"\n" in data:
+                break
+    raw = b"".join(chunks).decode("utf-8", errors="replace").strip()
+    if not raw:
+        return {"ok": False, "error": "Empty response from catpet-overlay."}
+    return json.loads(raw.splitlines()[0])
+
+
+def start_overlay(wait_seconds: float = 4.0) -> int:
+    try:
+        res = send_command({"cmd": "ping"})
+        if res.get("ok"):
+            print(f"CatPet is already running (pid {int(res.get('pid', 0))}).")
+            return 0
+    except OSError:
+        pass
+
+    binary = find_overlay_binary()
+    if not binary:
+        print("catpet: could not find 'catpet-overlay' binary.", file=sys.stderr)
+        return 1
+
+    subprocess.Popen(
+        [binary],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        stdin=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+
+    deadline = time.monotonic() + wait_seconds
+    while time.monotonic() < deadline:
+        try:
+            res = send_command({"cmd": "ping"})
+            if res.get("ok"):
+                print(f"CatPet started (pid {int(res.get('pid', 0))}).")
+                return 0
+        except OSError:
+            time.sleep(0.1)
+
+    print("catpet: launched catpet-overlay, but IPC socket did not respond in time.", file=sys.stderr)
+    return 1
+
+
+def parse_bool_arg(value: str) -> bool | None:
+    v = value.strip().lower()
+    if v in ("1", "true", "on", "yes"):
+        return True
+    if v in ("0", "false", "off", "no"):
+        return False
+    return None
+
+
+def print_help() -> None:
+    print(
+        """Usage: catpet [--json] <command> [args...]
+
+Commands:
+  start                 Launch catpet-overlay in the background
+  stop | quit           Quit the running overlay
+  ping                  Check whether the overlay is responding
+  status                Show current mode, visibility, and window info
+  modes                 List configured modes
+  mode [id|next]        Show or switch the active mode
+  say [text...]         Speak custom text (or a line from the active mode)
+  ask                   Speak a random line from the active mode
+  prompt                Speak a proactive prompt from the active mode
+  greet                 Speak a greeting from the active mode
+  show | hide | toggle  Show, hide, or toggle the overlay
+  mute [on|off]         Mute speech (or toggle state)
+  unmute                Unmute speech
+  checkin [off|mins]    Get or set check-in interval (off, 15, 30, 60)
+  pin [on|off]          Get or set always-on-top
+  hover [on|off]        Get or set hover pill visibility
+  menu                  Open the quick menu
+  edit                  Open the mode editor
+  dismiss               Dismiss the active speech bubble
+  reload                Reload modes.json from disk
+"""
+    )
+
+
+def format_response(res: dict) -> None:
+    cmd = res.get("cmd", "")
+    if cmd == "modes":
+        active = res.get("active_mode", "")
+        for mode in res.get("modes", []):
+            mid = mode.get("id", "")
+            name = mode.get("name", mid)
+            marker = "*" if mid == active else " "
+            print(f"{marker} {mid:10s} {name}")
+        return
+    if cmd == "status":
+        print(
+            f"mode={res.get('active_mode')} visible={res.get('visible')} "
+            f"muted={res.get('muted')} checkin={res.get('check_in_minutes')}m "
+            f"pid={int(res.get('pid', 0))}"
+        )
+        return
+    if "text" in res and res["text"]:
+        print(res["text"])
+        return
+    if "active_mode" in res:
+        print(f"mode: {res.get('active_mode')} ({res.get('active_name', '')})")
+        return
+    print(json.dumps(res))
+
+
+def main(argv: list[str]) -> int:
+    args = list(argv)
+    as_json = False
+    if "--json" in args:
+        as_json = True
+        args.remove("--json")
+
+    if not args or args[0] in ("-h", "--help", "help"):
+        print_help()
+        return 0
+
+    cmd = args[0].lower()
+    rest = args[1:]
+
+    if cmd == "start":
+        return start_overlay()
+
+    if cmd == "stop":
+        cmd = "quit"
+
+    payload: dict = {"cmd": cmd}
+    if cmd == "mode" and rest:
+        if rest[0].lower() == "next":
+            payload["next"] = True
+        else:
+            payload["id"] = rest[0]
+    elif cmd == "say" and rest:
+        payload["text"] = " ".join(rest)
+    elif cmd in ("mute", "pin", "hover") and rest:
+        parsed = parse_bool_arg(rest[0])
+        if parsed is None:
+            print(f"catpet: expected on/off for '{cmd}', got '{rest[0]}'.", file=sys.stderr)
+            return 2
+        payload["on"] = parsed
+    elif cmd == "checkin" and rest:
+        payload["minutes"] = rest[0]
+
+    try:
+        res = send_command(payload)
+    except OSError as exc:
+        print(
+            f"catpet: could not connect to {socket_path()} ({exc}). Is catpet-overlay running? Try 'catpet start'.",
+            file=sys.stderr,
+        )
+        return 1
+
+    if as_json:
+        print(json.dumps(res, indent=2))
+    elif not res.get("ok", False):
+        print(f"catpet: {res.get('error', 'unknown error')}", file=sys.stderr)
+        return 1
+    else:
+        format_response(res)
+
+    return 0 if res.get("ok", False) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

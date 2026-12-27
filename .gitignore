@@ -1,0 +1,4 @@
+build/
+docs/frames/
+*.user
+.DS_Store

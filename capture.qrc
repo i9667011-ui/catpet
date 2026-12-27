@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/capture">
+        <file alias="Capture.qml">tools/capture/Capture.qml</file>
+    </qresource>
+</RCC>
